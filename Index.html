@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOTERIA · Сотерия — Антоним травмы</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #fbf8f1;
+      --bg-secondary: #f3ece0;
+      --bg-card: rgba(255, 255, 255, 0.82);
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.14);
+      --accent-glow: rgba(245, 158, 11, 0.28);
+      --border-color: rgba(217, 119, 6, 0.22);
+      --key-active-right: #f59e0b;
+      --key-active-left: #10b981;
+    }
+
+    body.mode-minor {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: rgba(30, 41, 59, 0.78);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-glow: rgba(99, 102, 241, 0.24);
+      --border-color: rgba(148, 163, 184, 0.2);
+      --key-active-right: #818cf8;
+      --key-active-left: #ef4444;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.85s ease, color 0.85s ease;
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background 0.85s ease, border-color 0.85s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.9s ease, opacity 0.9s ease;
+    }
+
+    /* Piano key visualizers */
+    .piano-key {
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .piano-key.active-right {
+      background-color: var(--key-active-right) !important;
+      color: #ffffff !important;
+      transform: translateY(3px);
+      box-shadow: 0 0 18px var(--key-active-right);
+    }
+    .piano-key.active-left-trauma {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      transform: translateY(3px);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.7);
+    }
+    .piano-key.active-left-soteria {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+      transform: translateY(3px);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.65);
+    }
+
+    @keyframes pulseBreath {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.06); opacity: 0.85; }
+    }
+    .breath-orb {
+      animation: pulseBreath 7s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.5s ease forwards;
+    }
+  </style>
+</head>
+<body class="mode-major antialiased selection:bg-amber-500/20">
+
+  <!-- Ambient Atmospheric Orbs -->
+  <div id="orb-1" class="ambient-orb breath-orb w-[28rem] h-[28rem] -top-24 -left-24" style="background: radial-gradient(circle, rgba(251,191,36,0.34), transparent 70%);"></div>
+  <div id="orb-2" class="ambient-orb breath-orb w-[34rem] h-[34rem] top-[35%] -right-32" style="background: radial-gradient(circle, rgba(245,158,11,0.22), transparent 70%); animation-delay: 2s;"></div>
+
+  <!-- Top Sticky Navigation & Atmosphere Switcher -->
+  <header class="sticky top-0 z-40 glass-card border-x-0 border-t-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full transition-colors duration-500" id="status-dot" style="background-color: var(--accent);"></span>
+        <span class="font-serif-editorial text-xl sm:text-2xl font-bold tracking-wide">SOTERIA</span>
+        <span class="hidden md:inline text-xs uppercase tracking-widest opacity-65 border-l pl-3" style="border-color: var(--border-color);" data-i18n="nav_sub">Цифровой манифест антитравмы</span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Switcher -->
+        <button id="lang-toggle" class="px-3 py-1.5 rounded-full text-xs font-medium border transition hover:opacity-80" style="border-color: var(--border-color); background: var(--accent-soft);">
+          RU / EN
+        </button>
+
+        <!-- Atmosphere Mode Switcher -->
+        <div class="flex items-center p-1 rounded-full border text-xs font-medium" style="border-color: var(--border-color); background: var(--bg-secondary);">
+          <button id="btn-theme-minor" class="px-3 py-1.5 rounded-full transition-all duration-300 opacity-70 hover:opacity-100">
+            <span data-i18n="mode_minor">Выживание (C Minor)</span>
+          </button>
+          <button id="btn-theme-major" class="px-3 py-1.5 rounded-full transition-all duration-300 font-semibold shadow-sm" style="background-color: #d97706; color: #fff;">
+            <span data-i18n="mode_major">Сотерия (C Major)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-20 sm:space-y-24">
+
+    <!-- 1. HERO SECTION -->
+    <section class="text-center space-y-6 pt-2">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border" style="border-color: var(--border-color); background: var(--accent-soft); color: var(--accent);">
+        <span>др.-греч. <em>σωτηρία</em> (спасение, целостность, обретение безопасности)</span>
+        <span class="opacity-50">vs.</span>
+        <span><em>τραῦμα</em> (рана)</span>
+      </div>
+
+      <h1 class="font-serif-editorial text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight leading-none">
+        SOTERIA <span class="block sm:inline font-normal italic opacity-85 text-4xl sm:text-6xl md:text-7xl">/ СОТЕРИЯ</span>
+      </h1>
+
+      <p class="text-base sm:text-xl font-medium tracking-wide opacity-80" data-i18n="hero_subtitle">
+        Антоним травмы · Safety Shock · Возвращение в жизнь
+      </p>
+
+      <div class="max-w-3xl mx-auto glass-card rounded-3xl p-6 sm:p-10 shadow-xl text-left sm:text-center space-y-4">
+        <p class="font-serif-editorial text-2xl sm:text-3xl leading-snug font-medium" data-i18n="hero_definition">
+          «Событие или переломный момент, который мгновенно прекращает годы хронической неопределённости, выключает режим выживания и возвращает человека в полноценную жизнь и внутреннее равновесие».
+        </p>
+        <p class="text-sm sm:text-base leading-relaxed opacity-80 max-w-2xl mx-auto" data-i18n="hero_desc">
+          В наших словарях есть десятки слов для обозначения боли, триггеров и ран. Но до сих пор не было слова для <strong>«шока безопасности»</strong> (<em>Safety Shock</em>) — момента, когда внешняя реальность наконец подтверждает: <em>угроза позади, ты дома, можно выдохнуть</em>.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE TWO-HAND PIANO SIMULATOR -->
+    <section id="simulator" class="space-y-6">
+      <div class="text-center max-w-3xl mx-auto space-y-3">
+        <span class="text-xs uppercase tracking-widest font-semibold" style="color: var(--accent);" data-i18n="sim_kicker">Интерактивная музыкальная модель</span>
+        <h2 class="font-serif-editorial text-3xl sm:text-5xl font-bold" data-i18n="sim_title">Метафора двух рук: как звучит Сотерия</h2>
+        <p class="text-sm sm:text-base opacity-80 leading-relaxed" data-i18n="sim_intro">
+          В музыкальной терапии родилось точное открытие: наша повседневная жизнь — это <strong>правая рука</strong>, которая изо дня в день наигрывает привычную рутинную мелодию. То, превращается ли жизнь в боль или в полёт, решает <strong>левая рука</strong> — гармонический фундамент.
+        </p>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+        <!-- Audio Controls & Mode Selector -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pb-6 border-b" style="border-color: var(--border-color);">
+          <button id="audio-play-btn" class="px-6 py-3.5 rounded-2xl font-semibold text-sm sm:text-base text-white shadow-lg flex items-center justify-center gap-2.5 transition transform active:scale-95" style="background-color: var(--accent);">
+            <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            <svg id="icon-stop" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+            <span id="play-btn-label" data-i18n="btn_listen">Включить звуковую модель</span>
+          </button>
+
+          <!-- Left Hand Layer Switcher -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 max-w-2xl">
+            <button data-hand-mode="routine" class="hand-mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border text-left transition" style="border-color: var(--border-color);">
+              <div class="font-semibold" data-i18n="hm_routine_title">1. Только Рутина</div>
+              <div class="text-xs opacity-70" data-i18n="hm_routine_sub">Правая рука (Остинато)</div>
+            </button>
+            <button data-hand-mode="trauma" class="hand-mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border text-left transition" style="border-color: var(--border-color);">
+              <div class="font-semibold text-rose-500" data-i18n="hm_trauma_title">2. + Травма (C Minor)</div>
+              <div class="text-xs opacity-70" data-i18n="hm_trauma_sub">Тяжёлый диссонанс</div>
+            </button>
+            <button data-hand-mode="soteria" class="hand-mode-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left transition ring-2 ring-amber-500/60" style="border-color: var(--accent); background: var(--accent-soft);">
+              <div class="font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="hm_soteria_title">3. + Сотерия (C Major)</div>
+              <div class="text-xs opacity-80" data-i18n="hm_soteria_sub">Светлая регармонизация</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Harmonic Explanation Banner -->
+        <div id="harmonic-banner" class="rounded-2xl p-4 sm:p-5 border transition-all duration-500" style="background: var(--accent-soft); border-color: var(--border-color);">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+            <span id="harmonic-badge" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">Режим: Сотерия · Регармонизация в C Major</span>
+            <span id="current-chord-display" class="font-mono text-xs px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/10">Аккорд: Cmaj9 → Fmaj7 → Am7 → G6</span>
+          </div>
+          <p id="harmonic-description" class="text-sm leading-relaxed opacity-90">
+            Правая рука играет <strong>ту же самую рутинную мелодию</strong>, но левая рука подхватывает её тёплыми, широкими мажорными аккордами. Сотерия не стирает вашу жизнь и вашу личность — она меняет фундамент под ними, превращая будни в полёт.
+          </p>
+        </div>
+
+        <!-- Dual Hand Keyboard Visualizer -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <!-- Left Hand -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider opacity-75">
+              <span data-i18n="left_hand_label">Левая рука · Фундамент / Событие</span>
+              <span id="left-hand-status" class="text-emerald-600">Гармония опоры</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 h-24 p-2 rounded-2xl border" style="background: var(--bg-secondary); border-color: var(--border-color);">
+              <div data-left-note="C2" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">C2</div>
+              <div data-left-note="Db2" class="piano-key rounded-lg bg-slate-800 text-slate-200 flex items-end justify-center pb-2 text-[10px] font-medium shadow-sm">D♭</div>
+              <div data-left-note="F2" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">F2</div>
+              <div data-left-note="Gb2" class="piano-key rounded-lg bg-slate-800 text-slate-200 flex items-end justify-center pb-2 text-[10px] font-medium shadow-sm">G♭</div>
+              <div data-left-note="G2" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">G2</div>
+              <div data-left-note="A2" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">A2</div>
+              <div data-left-note="E3" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">E3</div>
+            </div>
+          </div>
+
+          <!-- Right Hand -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider opacity-75">
+              <span data-i18n="right_hand_label">Правая рука · Повседневная рутина</span>
+              <span class="text-amber-600" data-i18n="right_hand_const">Непрерывное остинато</span>
+            </div>
+            <div class="grid grid-cols-6 gap-1.5 h-24 p-2 rounded-2xl border" style="background: var(--bg-secondary); border-color: var(--border-color);">
+              <div data-right-note="C4" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">C4</div>
+              <div data-right-note="D4" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">D4</div>
+              <div data-right-note="E4" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">E4</div>
+              <div data-right-note="G4" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">G4</div>
+              <div data-right-note="A4" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">A4</div>
+              <div data-right-note="C5" class="piano-key rounded-lg bg-white text-slate-800 border border-slate-300 flex items-end justify-center pb-2 text-xs font-bold shadow-sm">C5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COMPARATIVE ATLAS: TRAUMA VS SOTERIA -->
+    <section class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs uppercase tracking-widest font-semibold" style="color: var(--accent);" data-i18n="atlas_kicker">Сравнительный атлас состояний</span>
+        <h2 class="font-serif-editorial text-3xl sm:text-5xl font-bold" data-i18n="atlas_title">Травма vs. Сотерия</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Body -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-60" data-i18n="card1_tag">01 · Телесный отклик</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-500/10 border border-slate-500/15 space-y-1.5">
+              <div class="text-xs font-semibold text-rose-500">Травма</div>
+              <p class="text-sm leading-relaxed opacity-85" data-i18n="card1_trauma">Удар, спазм, задержка дыхания. Тело замирает в готовности к новой беде и месяцами носит боль поверх рутины.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
+              <div class="text-xs font-semibold text-amber-600">Сотерия</div>
+              <p class="text-sm leading-relaxed" data-i18n="card1_soteria"><strong>Сейфти-шок</strong> и глубокий выдох. Плечи опускаются, нервная система впервые понимает: <em>защищаться больше не нужно</em>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-60" data-i18n="card2_tag">02 · Восприятие времени</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-500/10 border border-slate-500/15 space-y-1.5">
+              <div class="text-xs font-semibold text-rose-500">Травма</div>
+              <p class="text-sm leading-relaxed opacity-85" data-i18n="card2_trauma">Застревание в прошлом. Жизнь отложена «на потом», будущее кажется хрупким или зависящим от чужого решения.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
+              <div class="text-xs font-semibold text-amber-600">Сотерия</div>
+              <p class="text-sm leading-relaxed" data-i18n="card2_soteria">Открытие горизонта. Появляется 10-летняя стабильность, право строить дом, мечтать и инвестировать в себя.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mind -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-60" data-i18n="card3_tag">03 · Режим сознания</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-500/10 border border-slate-500/15 space-y-1.5">
+              <div class="text-xs font-semibold text-rose-500">Survival Mode</div>
+              <p class="text-sm leading-relaxed opacity-85" data-i18n="card3_trauma">Подозрительные вопросы, страх наихудшего исхода, постоянное сканирование рисков: «Что пойдёт не так?»</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
+              <div class="text-xs font-semibold text-amber-600">Living Mode</div>
+              <p class="text-sm leading-relaxed" data-i18n="card3_soteria">Внутреннее равновесие: документы и внешняя жизнь совпадают с тем, кто ты есть. Тёмные тучи мыслей рассеиваются.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Music -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-60" data-i18n="card4_tag">04 · Музыкальная гармония</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-500/10 border border-slate-500/15 space-y-1.5">
+              <div class="text-xs font-semibold text-rose-500">C Minor · Диссонанс</div>
+              <p class="text-sm leading-relaxed opacity-85" data-i18n="card4_trauma">Тяжёлый низкий гул левой руки, накладывающийся на ежедневную мелодию правой и искажающий её звучание.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
+              <div class="text-xs font-semibold text-amber-600">C Major · Пикардийская терция</div>
+              <p class="text-sm leading-relaxed" data-i18n="card4_soteria">Светлая регармонизация: мелодия жизни остаётся прежней, но новые аккорды наполняют её вдохновением и светом.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GENESIS STORY & SONG LYRICS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Genesis Story -->
+      <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+        <span class="text-xs uppercase tracking-widest font-semibold" style="color: var(--accent);" data-i18n="story_kicker">История рождения слова</span>
+        <h3 class="font-serif-editorial text-2xl sm:text-3xl font-bold" data-i18n="story_title">От сломанной лодыжки до грин-карты</h3>
+        <div class="space-y-3.5 text-sm sm:text-base leading-relaxed opacity-85" data-i18n="story_body">
+          <p>
+            Понятие <strong>Сотерия</strong> родилось на сессии музыкальной терапии в момент, когда многолетнее ожидание грин-карты наконец завершилось победой. Вместо привычных историй о боли захотелось спеть о том, что происходит, когда <em>наихудший возможный исход больше не является вариантом</em>.
+          </p>
+          <p>
+            Когда ломается лодыжка, повседневная жизнь (правая рука) продолжается, но к ней на три-четыре месяца добавляется резкая партия боли в левой руке. <strong>Сотерия работает зеркально</strong>: в момент обретения долгожданной стабильности в левой руке зазвучало воодушевление, превратившее привычные будни в светлую музыку новых начал.
+          </p>
+        </div>
+      </div>
+
+      <!-- Song Lyrics Card -->
+      <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color: var(--border-color);">
+          <div>
+            <span class="text-xs uppercase tracking-widest font-semibold" style="color: var(--accent);">Гимн-манифест (в духе «Euphoria»)</span>
+            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-bold">«SOTERIA» — Текст песни</h3>
+          </div>
+          <div class="flex rounded-full p-1 border text-xs font-medium" style="border-color: var(--border-color); background: var(--bg-secondary);">
+            <button id="lyrics-ru-btn" class="px-3 py-1 rounded-full font-semibold text-white" style="background-color: var(--accent);">Русский</button>
+            <button id="lyrics-en-btn" class="px-3 py-1 rounded-full opacity-75 hover:opacity-100">English</button>
+          </div>
+        </div>
+
+        <div id="lyrics-ru" class="space-y-4 text-sm sm:text-base leading-relaxed">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider opacity-60 mb-1">Куплет 1 · C Minor (Правая рука играет рутину)</div>
+            <p class="italic">
+              Годы на цыпочках, дыхание в кулаке,<br />
+              Каждый документ — как нитка на руке.<br />
+              Правая рука играет привычный день,<br />
+              А в левой гудит тревога и тень.<br />
+              «Не рассказывай лишнего, не смотри вперёд…»
+            </p>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider opacity-60 mb-1">Бридж · Смена гармонии</div>
+            <p class="italic">
+              Но сегодня конверт открыт. Настоящий вес.<br />
+              Там, где был страх, теперь до небес<br />
+              Тишина. Вдох. Моё имя. Печать.<br />
+              Мне больше не нужно бежать.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--border-color);">
+            <div class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Припев · C Major (Регармонизация в свет)</div>
+            <p class="font-semibold">
+              SO-TE-RI-A! Через годы темноты — свет!<br />
+              SO-TE-RI-A! Больше неопределённости нет!<br />
+              Связанный воздух рвётся из груди —<br />
+              Я стою на земле, и вся жизнь впереди!<br />
+              SO-TE-RI-A! Слышишь этот мажорный аккорд?<br />
+              Я вернулась домой. Я свободна. Мой порт.
+            </p>
+          </div>
+        </div>
+
+        <div id="lyrics-en" class="hidden space-y-4 text-sm sm:text-base leading-relaxed">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider opacity-60 mb-1">Verse 1 · C Minor (Right hand plays daily routine)</div>
+            <p class="italic">
+              Years on tiptoe, holding breath inside my chest,<br />
+              Every single paper felt like a fragile test.<br />
+              Right hand keeps playing the ordinary day,<br />
+              While the left hand hums the shadows in the way.<br />
+              “No more sad stories, no more looking ahead…”
+            </p>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider opacity-60 mb-1">Bridge · Harmonic Shift</div>
+            <p class="italic">
+              Then the envelope opens. Real weight in my hand.<br />
+              Where there used to be fear, now I finally stand.<br />
+              Silence. One deep breath. My name. The seal.<br />
+              I don’t have to run anymore—this safety is real.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--border-color);">
+            <div class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Chorus · C Major (Reharmonized into Light)</div>
+            <p class="font-semibold">
+              SO-TE-RI-A! Through years of shadow into light!<br />
+              SO-TE-RI-A! The uncertainty is gone tonight!<br />
+              All the air I held is rushing free —<br />
+              Roots in the earth, and the future ahead of me!<br />
+              SO-TE-RI-A! Hear that major chord ring clear!<br />
+              I am finally home. I am anchored. I am here.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INTERACTIVE WALL OF SOTERIA MOMENTS -->
+    <section class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs uppercase tracking-widest font-semibold" style="color: var(--accent);" data-i18n="wall_kicker">Коллективный архив света</span>
+        <h2 class="font-serif-editorial text-3xl sm:text-5xl font-bold" data-i18n="wall_title">Стена Сотерий</h2>
+        <p class="text-sm sm:text-base opacity-80" data-i18n="wall_sub">
+          Каждый человек заслуживает знать, как звучит его собственная сотерия. Запишите момент, когда закончилось ваше долгое выживание и начался покой.
+        </p>
+      </div>
+
+      <!-- Add Soteria Form -->
+      <form id="soteria-form" class="max-w-2xl mx-auto glass-card rounded-3xl p-5 sm:p-6 shadow-lg space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="input-author" placeholder="Ваше имя (необязательно)" class="sm:col-span-1 px-4 py-2.5 rounded-xl border text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-amber-500/50" style="border-color: var(--border-color);" />
+          <input type="text" id="input-tag" placeholder="Тег (напр. Дом, Здоровье, Свобода)" class="sm:col-span-2 px-4 py-2.5 rounded-xl border text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-amber-500/50" style="border-color: var(--border-color);" />
+        </div>
+        <textarea id="input-story" rows="2" required placeholder="Опишите ваш момент Сотерии: что произошло, когда вы впервые выдохнули?.." class="w-full px-4 py-3 rounded-xl border text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-amber-500/50" style="border-color: var(--border-color);"></textarea>
+        <div class="flex items-center justify-between gap-3">
+          <span id="form-feedback" class="text-xs text-emerald-600 font-medium opacity-0 transition-opacity">Момент добавлен на Стену Сотерий ✨</span>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow transition hover:opacity-90 active:scale-95" style="background-color: var(--accent);" data-i18n="wall_btn">
+            Зафиксировать Сотерию
+          </button>
+        </div>
+      </form>
+
+      <!-- Cards Grid -->
+      <div id="soteria-wall-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t mt-16 py-10 px-4 text-center space-y-2" style="border-color: var(--border-color);">
+    <div class="font-serif-editorial text-xl font-bold tracking-wide">SOTERIA · СОТЕРИЯ</div>
+    <p class="text-xs sm:text-sm opacity-75">
+      From C Minor Survival to C Major Living · Антоним травмы и философия Safety Shock
+    </p>
+    <p class="text-xs sm:text-sm font-semibold pt-2" style="color: var(--accent);">
+      Created by Evelina Zaslavski
+    </p>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. THEME / ATMOSPHERE SWITCHER (C Minor vs C Major)
+    // ==========================================
+    const body = document.body;
+    const btnMinor = document.getElementById('btn-theme-minor');
+    const btnMajor = document.getElementById('btn-theme-major');
+    const orb1 = document.getElementById('orb-1');
+    const orb2 = document.getElementById('orb-2');
+
+    function setAtmosphere(mode) {
+      if (mode === 'minor') {
+        body.classList.remove('mode-major');
+        body.classList.add('mode-minor');
+        btnMinor.style.backgroundColor = '#6366f1';
+        btnMinor.style.color = '#ffffff';
+        btnMinor.classList.remove('opacity-70');
+        btnMajor.style.backgroundColor = 'transparent';
+        btnMajor.style.color = 'inherit';
+        btnMajor.classList.add('opacity-70');
+        orb1.style.background = 'radial-gradient(circle, rgba(99,102,241,0.28), transparent 70%)';
+        orb2.style.background = 'radial-gradient(circle, rgba(56,189,248,0.16), transparent 70%)';
+      } else {
+        body.classList.remove('mode-minor');
+        body.classList.add('mode-major');
+        btnMajor.style.backgroundColor = '#d97706';
+        btnMajor.style.color = '#ffffff';
+        btnMajor.classList.remove('opacity-70');
+        btnMinor.style.backgroundColor = 'transparent';
+        btnMinor.style.color = 'inherit';
+        btnMinor.classList.add('opacity-70');
+        orb1.style.background = 'radial-gradient(circle, rgba(251,191,36,0.34), transparent 70%)';
+        orb2.style.background = 'radial-gradient(circle, rgba(245,158,11,0.22), transparent 70%)';
+      }
+    }
+
+    btnMinor.addEventListener('click', () => setAtmosphere('minor'));
+    btnMajor.addEventListener('click', () => setAtmosphere('major'));
+
+    // ==========================================
+    // 2. BILINGUAL UI TOGGLE (RU / EN)
+    // ==========================================
+    let currentLang = 'ru';
+    const translations = {
+      ru: {
+        nav_sub: 'Цифровой манифест антитравмы',
+        mode_minor: 'Выживание (C Minor)',
+        mode_major: 'Сотерия (C Major)',
+        hero_subtitle: 'Антоним травмы · Safety Shock · Возвращение в жизнь',
+        hero_definition: '«Событие или переломный момент, который мгновенно прекращает годы хронической неопределённости, выключает режим выживания и возвращает человека в полноценную жизнь и внутреннее равновесие».',
+        hero_desc: 'В наших словарях есть десятки слов для обозначения боли, триггеров и ран. Но до сих пор не было слова для «шока безопасности» (Safety Shock) — момента, когда внешняя реальность наконец подтверждает: угроза позади, ты дома, можно выдохнуть.',
+        sim_kicker: 'Интерактивная музыкальная модель',
+        sim_title: 'Метафора двух рук: как звучит Сотерия',
+        sim_intro: 'В музыкальной терапии родилось точное открытие: наша повседневная жизнь — это правая рука, которая изо дня в день наигрывает привычную рутинную мелодию. То, превращается ли жизнь в боль или в полёт, решает левая рука — гармонический фундамент.',
+        btn_listen: 'Включить звуковую модель',
+        btn_stop: 'Остановить звучание',
+        hm_routine_title: '1. Только Рутина',
+        hm_routine_sub: 'Правая рука (Остинато)',
+        hm_trauma_title: '2. + Травма (C Minor)',
+        hm_trauma_sub: 'Тяжёлый диссонанс',
+        hm_soteria_title: '3. + Сотерия (C Major)',
+        hm_soteria_sub: 'Светлая регармонизация',
+        left_hand_label: 'Левая рука · Фундамент / Событие',
+        right_hand_label: 'Правая рука · Повседневная рутина',
+        right_hand_const: 'Непрерывное остинато',
+        atlas_kicker: 'Сравнительный атлас состояний',
+        atlas_title: 'Травма vs. Сотерия',
+        story_kicker: 'История рождения слова',
+        story_title: 'От сломанной лодыжки до грин-карты',
+        wall_kicker: 'Коллективный архив света',
+        wall_title: 'Стена Сотерий',
+        wall_sub: 'Каждый человек заслуживает знать, как звучит его собственная сотерия. Запишите момент, когда закончилось ваше долгое выживание и начался покой.',
+        wall_btn: 'Зафиксировать Сотерию'
+      },
+      en: {
+        nav_sub: 'Digital Manifesto of Anti-Trauma',
+        mode_minor: 'Survival (C Minor)',
+        mode_major: 'Soteria (C Major)',
+        hero_subtitle: 'The Antonym of Trauma · Safety Shock · Return to Life',
+        hero_definition: '“A breakthrough event or turning point that instantaneously ends years of chronic uncertainty, turns off survival mode, and returns a person to full life and internal balance.”',
+        hero_desc: 'Our dictionaries hold dozens of words for wounds, triggers, and pain. Yet until now, there was no word for a “Safety Shock”—the moment external reality finally confirms: the danger is over, you are home, you can exhale.',
+        sim_kicker: 'Interactive Musical Model',
+        sim_title: 'The Two-Hand Metaphor: How Soteria Sounds',
+        sim_intro: 'A profound insight emerged in music therapy: daily life is the right hand playing a steady, repeating routine melody. Whether life feels like pain or flight is decided by the left hand—the harmonic foundation underneath.',
+        btn_listen: 'Play Sound Model',
+        btn_stop: 'Stop Sound Model',
+        hm_routine_title: '1. Routine Only',
+        hm_routine_sub: 'Right Hand (Ostinato)',
+        hm_trauma_title: '2. + Trauma (C Minor)',
+        hm_trauma_sub: 'Heavy Dissonance',
+        hm_soteria_title: '3. + Soteria (C Major)',
+        hm_soteria_sub: 'Luminous Reharmonization',
+        left_hand_label: 'Left Hand · Foundation / Event',
+        right_hand_label: 'Right Hand · Daily Routine',
+        right_hand_const: 'Continuous Ostinato',
+        atlas_kicker: 'Comparative Atlas of States',
+        atlas_title: 'Trauma vs. Soteria',
+        story_kicker: 'Genesis of the Concept',
+        story_title: 'From a Broken Ankle to a Green Card',
+        wall_kicker: 'Collective Archive of Light',
+        wall_title: 'Wall of Soteria Moments',
+        wall_sub: 'Everyone deserves to know what their own soteria sounds like. Pin the moment your long survival ended and peace began.',
+        wall_btn: 'Pin Soteria Moment'
+      }
+    };
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      currentLang = currentLang === 'ru' ? 'en' : 'ru';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) {
+          if (key === 'btn_listen' && isPlaying) {
+            el.textContent = translations[currentLang]['btn_stop'];
+          } else {
+            el.textContent = translations[currentLang][key];
+          }
+        }
+      });
+      updateHarmonicBanner();
+    });
+
+    // Lyrics Language Toggle
+    const lyricsRuBtn = document.getElementById('lyrics-ru-btn');
+    const lyricsEnBtn = document.getElementById('lyrics-en-btn');
+    const lyricsRu = document.getElementById('lyrics-ru');
+    const lyricsEn = document.getElementById('lyrics-en');
+
+    lyricsRuBtn.addEventListener('click', () => {
+      lyricsRu.classList.remove('hidden');
+      lyricsEn.classList.add('hidden');
+      lyricsRuBtn.style.backgroundColor = 'var(--accent)';
+      lyricsRuBtn.style.color = '#fff';
+      lyricsEnBtn.style.backgroundColor = 'transparent';
+      lyricsEnBtn.style.color = 'inherit';
+    });
+
+    lyricsEnBtn.addEventListener('click', () => {
+      lyricsEn.classList.remove('hidden');
+      lyricsRu.classList.add('hidden');
+      lyricsEnBtn.style.backgroundColor = 'var(--accent)';
+      lyricsEnBtn.style.color = '#fff';
+      lyricsRuBtn.style.backgroundColor = 'transparent';
+      lyricsRuBtn.style.color = 'inherit';
+    });
+
+    // ==========================================
+    // 3. WEB AUDIO API: TWO-HAND PIANO SIMULATOR
+    // ==========================================
+    let audioCtx = null;
+    let isPlaying = false;
+    let stepTimer = null;
+    let stepIndex = 0;
+    let handMode = 'soteria'; // 'routine' | 'trauma' | 'soteria'
+
+    const NOTE_FREQS = {
+      'C2': 65.41, 'Db2': 69.30, 'F2': 87.31, 'Gb2': 92.50, 'G2': 98.00, 'A2': 110.00,
+      'C3': 130.81, 'Eb3': 155.56, 'E3': 164.81, 'F3': 174.61, 'Gb3': 185.00, 'G3': 196.00, 'A3': 220.00, 'B3': 246.94,
+      'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'G4': 392.00, 'A4': 440.00, 'C5': 523.25
+    };
+
+    // Right hand: constant everyday routine ostinato (16 steps = 4 bars of 4 notes)
+    const RIGHT_HAND_PATTERN = [
+      'C4', 'E4', 'G4', 'E4',
+      'C4', 'E4', 'A4', 'E4',
+      'C4', 'E4', 'G4', 'E4',
+      'D4', 'G4', 'C5', 'G4'
+    ];
+
+    // Left hand chords triggered every 4 steps (start of each bar)
+    const LEFT_HAND_CHORDS = {
+      routine: [[], [], [], []],
+      trauma: [
+        { bass: ['C2', 'Db2'], pad: ['C3', 'Eb3', 'Gb3'], keys: ['C2', 'Db2', 'Gb2'] },
+        { bass: ['C2', 'Gb2'], pad: ['C3', 'Eb3', 'Gb3'], keys: ['C2', 'Gb2'] },
+        { bass: ['F2', 'Gb2'], pad: ['C3', 'F3', 'Gb3'], keys: ['F2', 'Gb2'] },
+        { bass: ['C2', 'Db2'], pad: ['C3', 'Eb3', 'G3'], keys: ['C2', 'Db2'] }
+      ],
+      soteria: [
+        { bass: ['C2'], pad: ['C3', 'E3', 'G3', 'B3'], keys: ['C2', 'E3'] },
+        { bass: ['F2'], pad: ['F3', 'A3', 'C4', 'E3'], keys: ['F2', 'A2', 'E3'] },
+        { bass: ['A2'], pad: ['A3', 'C4', 'E3', 'G3'], keys: ['A2', 'E3'] },
+        { bass: ['G2'], pad: ['G3', 'B3', 'D4', 'E3'], keys: ['G2', 'E3'] }
+      ]
+    };
+
+    function playWarmTone(freq, duration, volume, type = 'sine', isBass = false) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc1.type = type;
+      osc2.type = isBass ? 'sawtooth' : 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 1.002, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isBass ? 420 : 1600, now);
+      filter.frequency.exponentialRampToValueAtTime(isBass ? 160 : 520, now + duration);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
+    }
+
+    function highlightKeys(rightNote, leftNotes) {
+      document.querySelectorAll('[data-right-note]').forEach(el => {
+        el.classList.toggle('active-right', el.getAttribute('data-right-note') === rightNote);
+      });
+      if (leftNotes !== null) {
+        document.querySelectorAll('[data-left-note]').forEach(el => {
+          el.classList.remove('active-left-trauma', 'active-left-soteria');
+          const note = el.getAttribute('data-left-note');
+          if (leftNotes.includes(note)) {
+            el.classList.add(handMode === 'trauma' ? 'active-left-trauma' : 'active-left-soteria');
+          }
+        });
+      }
+    }
+
+    function tickStep() {
+      const rNote = RIGHT_HAND_PATTERN[stepIndex % RIGHT_HAND_PATTERN.length];
+      playWarmTone(NOTE_FREQS[rNote], 0.55, 0.14, 'triangle', false);
+
+      let lKeysToHighlight = null;
+      if (stepIndex % 4 === 0) {
+        const barIndex = Math.floor((stepIndex % 16) / 4);
+        if (handMode === 'routine') {
+          lKeysToHighlight = [];
+        } else {
+          const chordObj = LEFT_HAND_CHORDS[handMode][barIndex];
+          const isTrauma = handMode === 'trauma';
+          chordObj.bass.forEach(n => playWarmTone(NOTE_FREQS[n], 2.1, isTrauma ? 0.16 : 0.13, isTrauma ? 'sawtooth' : 'sine', true));
+          chordObj.pad.forEach(n => playWarmTone(NOTE_FREQS[n], 2.2, isTrauma ? 0.07 : 0.08, 'sine', false));
+          lKeysToHighlight = chordObj.keys;
+        }
+      }
+
+      highlightKeys(rNote, lKeysToHighlight);
+      stepIndex++;
+    }
+
+    const playBtn = document.getElementById('audio-play-btn');
+    const playBtnLabel = document.getElementById('play-btn-label');
+    const iconPlay = document.getElementById('icon-play');
+    const iconStop = document.getElementById('icon-stop');
+
+    playBtn.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (!isPlaying) {
+        isPlaying = true;
+        stepIndex = 0;
+        tickStep();
+        stepTimer = setInterval(tickStep, 520);
+        playBtnLabel.textContent = translations[currentLang]['btn_stop'];
+        iconPlay.classList.add('hidden');
+        iconStop.classList.remove('hidden');
+      } else {
+        isPlaying = false;
+        clearInterval(stepTimer);
+        highlightKeys(null, []);
+        playBtnLabel.textContent = translations[currentLang]['btn_listen'];
+        iconPlay.classList.remove('hidden');
+        iconStop.classList.add('hidden');
+      }
+    });
+
+    function updateHarmonicBanner() {
+      const badge = document.getElementById('harmonic-badge');
+      const chordDisplay = document.getElementById('current-chord-display');
+      const desc = document.getElementById('harmonic-description');
+      const leftStatus = document.getElementById('left-hand-status');
+
+      if (handMode === 'routine') {
+        badge.textContent = currentLang === 'ru' ? 'Режим: Только рутина (Нейтральный пульс)' : 'Mode: Routine Only (Neutral Pulse)';
+        chordDisplay.textContent = 'Solo Ostinato: C – E – G – A';
+        leftStatus.textContent = currentLang === 'ru' ? 'Ожидание' : 'Resting';
+        leftStatus.className = 'opacity-60';
+        desc.innerHTML = currentLang === 'ru'
+          ? 'Играет только <strong>правая рука</strong> — ровная, повторяющаяся мелодия повседневной жизни. Пока нет ни удара, ни опоры.'
+          : 'Only the <strong>right hand</strong> plays—a steady, repeating melody of daily routine. Neither injury nor anchor has entered yet.';
+      } else if (handMode === 'trauma') {
+        badge.textContent = currentLang === 'ru' ? 'Режим: Травма · Диссонанс в C Minor' : 'Mode: Trauma · C Minor Dissonance';
+        chordDisplay.textContent = 'Dissonance: Cm(♭9) / Tritone (C + D♭ + G♭)';
+        leftStatus.textContent = currentLang === 'ru' ? 'Тяжёлый диссонанс' : 'Heavy Dissonance';
+        leftStatus.className = 'text-rose-500';
+        desc.innerHTML = currentLang === 'ru'
+          ? '<strong>Как сломанная лодыжка:</strong> правая рука всё ещё пытается играть повседневную жизнь, но левая рука добавила тяжёлый диссонанс в басу. Боль звучит поверх рутины.'
+          : '<strong>Like a broken ankle:</strong> the right hand still tries to play daily life, while the left hand adds a heavy bass dissonance. Pain sounds over the routine.';
+      } else {
+        badge.textContent = currentLang === 'ru' ? 'Режим: Сотерия · Регармонизация в C Major' : 'Mode: Soteria · C Major Reharmonization';
+        chordDisplay.textContent = 'Harmony: Cmaj9 → Fmaj7 → Am7 → G6';
+        leftStatus.textContent = currentLang === 'ru' ? 'Гармония опоры' : 'Harmony of Safety';
+        leftStatus.className = 'text-emerald-600';
+        desc.innerHTML = currentLang === 'ru'
+          ? 'Правая рука играет <strong>ту же самую рутинную мелодию</strong>, но левая рука подхватывает её тёплыми мажорными аккордами. Сотерия не стирает вашу жизнь — она превращает будни в полёт.'
+          : 'The right hand plays <strong>the exact same routine melody</strong>, while the left hand lifts it with warm major chords. Soteria does not erase your life—it turns everyday notes into flight.';
+      }
+    }
+
+    document.querySelectorAll('.hand-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        handMode = btn.getAttribute('data-hand-mode');
+        document.querySelectorAll('.hand-mode-btn').forEach(b => {
+          b.classList.remove('ring-2', 'ring-amber-500/60');
+          b.style.background = 'transparent';
+        });
+        btn.classList.add('ring-2', 'ring-amber-500/60');
+        btn.style.background = 'var(--accent-soft)';
+        updateHarmonicBanner();
+
+        // Sync visual theme gently for immediate emotional feedback
+        if (handMode === 'trauma') setAtmosphere('minor');
+        if (handMode === 'soteria') setAtmosphere('major');
+      });
+    });
+
+    // ==========================================
+    // 4. WALL OF SOTERIA MOMENTS (localStorage)
+    // ==========================================
+    const DEFAULT_MOMENTS = [
+      {
+        author: 'Evelina',
+        tag: 'Документы и Свобода · Green Card',
+        story: 'Получение грин-карты после долгих лет ожидания. Впервые за годы мои документы совпали с моей жизнью, наихудший сценарий перестал существовать, и впереди открылись 10 лет спокойной стабильности.'
+      },
+      {
+        author: 'Музыкальная терапия',
+        tag: 'Исцеление · Движение',
+        story: 'День, когда сняли гипс со сломанной лодыжки и я сделала первый шаг без боли: левая рука перестала играть диссонанс, и привычная походка снова стала лёгкой.'
+      },
+      {
+        author: 'Анонимно',
+        tag: 'Дом и Тишина',
+        story: 'Первое утро в собственной квартире после пяти лет переездов и чужих углов. Я поставила чашку кофе на стол и вдруг поняла, что мне больше не нужно собирать чемодан.'
+      }
+    ];
+
+    function loadMoments() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('soteria_wall_moments'));
+        return Array.isArray(saved) && saved.length ? saved : DEFAULT_MOMENTS;
+      } catch {
+        return DEFAULT_MOMENTS;
+      }
+    }
+
+    function renderMoments() {
+      const grid = document.getElementById('soteria-wall-grid');
+      const moments = loadMoments();
+      grid.innerHTML = '';
+      moments.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4 animate-in';
+        card.innerHTML = `
+          <div class="space-y-3">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background: var(--accent-soft); color: var(--accent);">
+              ${escapeHtml(item.tag || 'Сотерия · Safety Shock')}
+            </span>
+            <p class="text-sm sm:text-base leading-relaxed">«${escapeHtml(item.story)}»</p>
+          </div>
+          <div class="pt-3 border-t flex items-center justify-between text-xs opacity-70" style="border-color: var(--border-color);">
+            <span class="font-semibold">— ${escapeHtml(item.author || 'Гость')}</span>
+            <span>C Major ✨</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('soteria-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const author = document.getElementById('input-author').value.trim() || 'Гость';
+      const tag = document.getElementById('input-tag').value.trim() || 'Мой Safety Shock';
+      const story = document.getElementById('input-story').value.trim();
+      if (!story) return;
+
+      const current = loadMoments();
+      current.unshift({ author, tag, story });
+      try {
+        localStorage.setItem('soteria_wall_moments', JSON.stringify(current));
+      } catch {}
+
+      document.getElementById('input-story').value = '';
+      document.getElementById('input-tag').value = '';
+      const fb = document.getElementById('form-feedback');
+      fb.style.opacity = '1';
+      setTimeout(() => { fb.style.opacity = '0'; }, 3000);
+      renderMoments();
+    });
+
+    // Initialize
+    renderMoments();
+  </script>
+</body>
+</html>
